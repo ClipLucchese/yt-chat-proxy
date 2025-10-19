@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Chat Proxy Overlay</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  #chat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+    padding: 10px;
+  }
+  .msg {
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    border-radius: 14px;
+    padding: 6px 10px;
+    max-width: 90%;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.5s ease;
+  }
+  .user {
+    font-weight: 700;
+    color: #6cf;
+    text-shadow: 0 0 4px rgba(0,255,255,0.6);
+  }
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+</style>
+</head>
+<body>
+<div id="chat"></div>
+<script>
+const liveId = "kHeTDxwK7UY";
+const chatBox = document.getElementById("chat");
+
+// ambil komentar baru setiap 5 detik
+async function fetchChat() {
+  try {
+    const res = await fetch(`https://yt.lemnoslife.com/noKey/liveChat/messages?liveChatId=${liveId}`);
+    const data = await res.json();
+    chatBox.innerHTML = "";
+    (data.items || []).slice(-10).forEach(i => {
+      const a = i.authorDetails?.displayName || "User";
+      const m = i.snippet?.displayMessage || "";
+      const el = document.createElement("div");
+      el.className = "msg";
+      el.innerHTML = `<span class='user'>${a}</span>: ${m}`;
+      chatBox.appendChild(el);
+    });
+  } catch(e) {
+    chatBox.innerHTML = "<div style='color:white'>Chat tidak dapat dimuat.</div>";
+  }
+}
+fetchChat();
+setInterval(fetchChat, 5000);
+</script>
+</body>
+</html>
